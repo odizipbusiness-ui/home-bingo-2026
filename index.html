@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>2026 우리 집 연말정산</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Hahmlet:wght@500;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<style>
+  :root {
+    --bg: #FAF9F6;
+    --surface: #F0EEE9;
+    --card: #FFFFFF;
+    --ink: #1F1E1C;
+    --muted: #76726B;
+    --accent: #7D6E5D;
+    --accent-soft: #EDEAE4;
+    --border: #E5E2DC;
+  }
+
+  [data-theme="linen"] {
+    --bg: #F8F6F1;
+    --surface: #ECE8DF;
+    --card: #FFFFFF;
+    --ink: #262320;
+    --muted: #756D63;
+    --accent: #94765A;
+    --accent-soft: #EFE9E1;
+    --border: #E3DDD3;
+  }
+
+  [data-theme="sage"] {
+    --bg: #F5F7F5;
+    --surface: #E8EDE8;
+    --card: #FFFFFF;
+    --ink: #1F2621;
+    --muted: #647067;
+    --accent: #637868;
+    --accent-soft: #E5ECE6;
+    --border: #DCE3DD;
+  }
+
+  [data-theme="mono"] {
+    --bg: #FAFAFA;
+    --surface: #EFEFEF;
+    --card: #FFFFFF;
+    --ink: #18181B;
+    --muted: #71717A;
+    --accent: #3F3F46;
+    --accent-soft: #E4E4E7;
+    --border: #E4E4E7;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    transition: background-color 0.25s ease, color 0.25s ease;
+    min-height: 100%;
+  }
+
+  .wrap {
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 20px 16px calc(32px + env(safe-area-inset-bottom));
+  }
+
+  .header {
+    text-align: center;
+    padding: 8px 4px 16px;
+  }
+
+  .eyebrow {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+
+  .title {
+    font-family: Hahmlet, Pretendard, serif;
+    font-size: 24px;
+    line-height: 1.3;
+    font-weight: 700;
+    margin: 0 0 6px;
+    letter-spacing: -0.02em;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface);
+    padding: 10px 12px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .themes {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .theme-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+
+  .theme-btn.active {
+    transform: scale(1.14);
+    border-color: var(--ink);
+  }
+
+  .progress-pill {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--card);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .handle-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 12px;
+    margin-bottom: 14px;
+  }
+
+  .handle-label {
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .handle-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    font-family: Pretendard, sans-serif;
+    outline: none;
+  }
+
+  /* Real Polaroid 3x3 Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 10px;
+    margin-bottom: 20px;
+    padding: 4px 2px;
+  }
+
+  .tile {
+    background: #FFFFFF;
+    border: 1px solid rgba(0,0,0,0.06);
+    border-radius: 3px;
+    padding: 7px 7px 11px;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    position: relative;
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    text-align: left;
+  }
+
+  .tile:nth-child(3n+1) { transform: rotate(-0.7deg); }
+  .tile:nth-child(3n+2) { transform: rotate(0.4deg); }
+  .tile:nth-child(3n+3) { transform: rotate(0.7deg); }
+  .tile:nth-child(2n) { transform: rotate(-0.5deg); }
+  .tile:nth-child(5) { transform: rotate(0.6deg); }
+
+  .tile::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-1deg);
+    width: 32px;
+    height: 10px;
+    background: rgba(175, 168, 158, 0.28);
+    border-radius: 1px;
+    pointer-events: none;
+  }
+
+  .tile:active { transform: scale(0.96) rotate(0deg); }
+  .tile.filled { box-shadow: 0 7px 18px rgba(0, 0, 0, 0.11), 0 2px 4px rgba(0, 0, 0, 0.06); }
+
+  .tile-img-box {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 1px;
+    background: var(--surface);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+    position: relative;
+  }
+
+  .tile-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .tile-plus {
+    font-size: 20px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .tile-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0 2px;
+    min-height: 44px;
+  }
+
+  .tile-num {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .tile-q {
+    font-size: 11px;
+    line-height: 1.28;
+    color: var(--ink);
+    font-weight: 500;
+    word-break: keep-all;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .tile-cap {
+    font-family: Gaegu, Pretendard, sans-serif;
+    font-size: 12.5px;
+    line-height: 1.2;
+    color: var(--accent);
+    font-weight: 700;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .btn-primary {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 15px 18px;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: Pretendard, sans-serif;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-primary:active { opacity: 0.9; transform: scale(0.99); }
+
+  .btn-secondary-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-ghost {
+    flex: 1;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .tip {
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 12px;
+    line-height: 1.5;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    width: 100%;
+    max-width: 480px;
+    background: var(--card);
+    color: var(--ink);
+    border-radius: 20px;
+    padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
+    box-shadow: 0 12px 32px rgba(0,0,0,0.14);
+  }
+
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .modal-badge {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .modal-close {
+    border: none;
+    background: var(--surface);
+    color: var(--ink);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  .photo-picker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--bg);
+    border: 1.5px dashed var(--accent);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 14px;
+    cursor: pointer;
+  }
+
+  .photo-thumb {
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
+    background: var(--surface);
+    object-fit: cover;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: var(--accent);
+  }
+
+  .photo-picker-text {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+
+  .photo-picker-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .field-label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 5px;
+    font-weight: 700;
+  }
+
+  .input-box {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+    margin-bottom: 12px;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .preview-img {
+    width: 100%;
+    max-height: 62vh;
+    object-fit: contain;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    margin-bottom: 12px;
+    background: var(--bg);
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div class="eyebrow">2026 EDITION · HOME BINGO</div>
+      <h1 class="title">우리 집 연말정산</h1>
+      <p class="subtitle">칸을 눌러 사진을 채우고 인스타 스토리로 저장해 보세요</p>
+    </header>
+
+    <div class="controls">
+      <div class="themes" aria-label="배경 테마 선택">
+        <button class="theme-btn active" data-theme-pick="warm" title="웜화이트" style="background:#FAF9F6; box-shadow: inset 0 0 0 4px #7D6E5D;"></button>
+        <button class="theme-btn" data-theme-pick="linen" title="소프트린넨" style="background:#F8F6F1; box-shadow: inset 0 0 0 4px #94765A;"></button>
+        <button class="theme-btn" data-theme-pick="sage" title="세이지스톤" style="background:#F5F7F5; box-shadow: inset 0 0 0 4px #637868;"></button>
+        <button class="theme-btn" data-theme-pick="mono" title="퓨어모노" style="background:#FAFAFA; box-shadow: inset 0 0 0 4px #3F3F46;"></button>
+      </div>
+      <div class="progress-pill" id="progressPill">0 / 9 사진</div>
+    </div>
+
+    <div class="handle-row">
+      <span class="handle-label">워터마크</span>
+      <input class="handle-input" id="handleInput" type="text" placeholder="@인스타_아이디" maxlength="32">
+    </div>
+
+    <main class="grid" id="bingoGrid"></main>
+
+    <div class="actions">
+      <button class="btn-primary" id="exportBtn">📸 인스타 스토리 이미지 저장 (9:16)</button>
+      <div class="btn-secondary-row">
+        <button class="btn-ghost" id="resetBtn" type="button">사진 모두 비우기</button>
+      </div>
+    </div>
+
+    <p class="tip">저장한 이미지는 인스타 스토리에 바로 올리고<br>지인들을 태그해서 바통 터치해 보세요!</p>
+  </div>
+
+  <input type="file" id="photoFileInput" accept="image/*" style="display:none;">
+
+  <!-- Edit Tile Modal -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal">
+      <div class="modal-head">
+        <span class="modal-badge" id="modalBadge">01번 칸</span>
+        <button class="modal-close" id="closeEditModal" type="button">✕</button>
+      </div>
+
+      <label class="photo-picker" id="photoPickerLabel" for="photoFileInput">
+        <div class="photo-thumb" id="modalThumbWrap">📷</div>
+        <div class="photo-picker-text">
+          <div id="photoPickerTitle">앨범에서 사진 고르기</div>
+          <div class="photo-picker-sub">밝고 선명한 정사각형으로 예쁘게 들어가요</div>
+        </div>
+      </label>
+
+      <label class="field-label" for="editQuestion">주제 (원하면 바꿀 수 있어요)</label>
+      <input class="input-box" id="editQuestion" type="text" maxlength="36">
+
+      <label class="field-label" for="editCaption">한 줄 메모 (선택)</label>
+      <input class="input-box" id="editCaption" type="text" placeholder="예: 11월에 산 무드등!" maxlength="24">
+
+      <div class="modal-actions">
+        <button class="btn-ghost" id="clearTileBtn" type="button">사진 지우기</button>
+        <button class="btn-primary" id="saveTileBtn" type="button" style="flex:2; padding:12px;">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preview / Download Modal -->
+  <div class="modal-backdrop" id="previewModal">
+    <div class="modal">
+      <div class="modal-head">
+        <span class="modal-badge">9:16 스토리 카드 완성</span>
+        <button class="modal-close" id="closePreviewModal" type="button">✕</button>
+      </div>
+      <img class="preview-img" id="previewImg" alt="2026 우리 집 연말정산 스토리 이미지">
+      <div class="modal-actions">
+        <a class="btn-primary" id="downloadLink" download="2026-home-bingo.png" style="text-decoration:none;">이미지 저장하기</a>
+      </div>
+    </div>
+  </div>
+
+<script>
+const DEFAULT_QUESTIONS = [
+  "올해 집에서 만든 최고의 야식",
+  "가장 잘 샀다고 생각하는 살림템",
+  "집에서 제일 오래 머문 최애 자리",
+  "올해 집에서 본 인생 영화·드라마",
+  "우리 집 냄새를 책임진 향기템",
+  "퇴근하고 집에 오자마자 하는 일",
+  "올해 제일 뿌듯했던 집안일·정리",
+  "주말 아침 집에서의 최애 루틴",
+  "2027년 우리 집에 들이고 싶은 것"
+];
+
+const THEMES = {
+  warm: { bg: "#FAF9F6", surface: "#F0EEE9", card: "#FFFFFF", ink: "#1F1E1C", muted: "#76726B", accent: "#7D6E5D", border: "#E5E2DC" },
+  linen: { bg: "#F8F6F1", surface: "#ECE8DF", card: "#FFFFFF", ink: "#262320", muted: "#756D63", accent: "#94765A", border: "#E3DDD3" },
+  sage: { bg: "#F5F7F5", surface: "#E8EDE8", card: "#FFFFFF", ink: "#1F2621", muted: "#647067", accent: "#637868", border: "#DCE3DD" },
+  mono: { bg: "#FAFAFA", surface: "#EFEFEF", card: "#FFFFFF", ink: "#18181B", muted: "#71717A", accent: "#3F3F46", border: "#E4E4E7" }
+};
+
+let currentEditIdx = 0;
+let pendingPhotoData = null;
+
+function getTheme() {
+  const t = localStorage.getItem("bingo_theme");
+  return THEMES[t] ? t : "warm";
+}
+
+function applyTheme(t) {
+  if (t === "warm") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", t);
+  document.querySelectorAll(".theme-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.themePick === t);
+  });
+}
+
+function getQ(i) { return localStorage.getItem("bingo_q_" + i) || DEFAULT_QUESTIONS[i]; }
+function getCap(i) { return localStorage.getItem("bingo_a_" + i) || ""; }
+function getImg(i) { return localStorage.getItem("bingo_img_" + i) || ""; }
+
+function escapeHtml(str) {
+  return str.replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
+}
+
+function renderGrid() {
+  const grid = document.getElementById("bingoGrid");
+  grid.innerHTML = "";
+  let filledCount = 0;
+
+  for (let i = 0; i < 9; i++) {
+    const q = getQ(i);
+    const cap = getCap(i).trim();
+    const img = getImg(i);
+    if (img) filledCount++;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "tile" + (img ? " filled" : "");
+    btn.innerHTML = `
+      <div class="tile-img-box">
+        ${img ? `<img class="tile-photo" src="${img}" alt="">` : `<span class="tile-plus">＋</span>`}
+      </div>
+      <div class="tile-meta">
+        <span class="tile-num">0${i + 1}</span>
+        <div class="tile-q">${escapeHtml(q)}</div>
+        ${cap ? `<div class="tile-cap">${escapeHtml(cap)}</div>` : ""}
+      </div>
+    `;
+    btn.addEventListener("click", () => openEdit(i));
+    grid.appendChild(btn);
+  }
+
+  document.getElementById("progressPill").textContent = `${filledCount} / 9 사진`;
+}
+
+function updateModalThumb(src) {
+  const wrap = document.getElementById("modalThumbWrap");
+  const title = document.getElementById("photoPickerTitle");
+  if (src) {
+    wrap.innerHTML = `<img src="${src}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;">`;
+    title.textContent = "다른 사진으로 바꾸기";
+  } else {
+    wrap.textContent = "📷";
+    title.textContent = "앨범에서 사진 고르기";
+  }
+}
+
+function openEdit(i) {
+  currentEditIdx = i;
+  pendingPhotoData = getImg(i) || null;
+  document.getElementById("modalBadge").textContent = `0${i + 1}번 칸`;
+  document.getElementById("editQuestion").value = getQ(i);
+  document.getElementById("editCaption").value = getCap(i);
+  updateModalThumb(pendingPhotoData);
+  document.getElementById("editModal").classList.add("open");
+}
+
+function closeEdit() {
+  document.getElementById("editModal").classList.remove("open");
+}
+
+document.getElementById("photoFileInput").addEventListener("change", (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const size = 480;
+      const c = document.createElement("canvas");
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext("2d");
+      const scale = Math.max(size / img.width, size / img.height);
+      const sw = size / scale;
+      const sh = size / scale;
+      const sx = (img.width - sw) / 2;
+      const sy = (img.height - sh) / 2;
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, size, size);
+      pendingPhotoData = c.toDataURL("image/jpeg", 0.85);
+      updateModalThumb(pendingPhotoData);
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+  e.target.value = "";
+});
+
+document.getElementById("saveTileBtn").addEventListener("click", () => {
+  const qVal = document.getElementById("editQuestion").value.trim() || DEFAULT_QUESTIONS[currentEditIdx];
+  const capVal = document.getElementById("editCaption").value.trim();
+  localStorage.setItem("bingo_q_" + currentEditIdx, qVal);
+  if (capVal) localStorage.setItem("bingo_a_" + currentEditIdx, capVal);
+  else localStorage.removeItem("bingo_a_" + currentEditIdx);
+
+  if (pendingPhotoData) {
+    try {
+      localStorage.setItem("bingo_img_" + currentEditIdx, pendingPhotoData);
+    } catch (err) {
+      localStorage.removeItem("bingo_img_" + currentEditIdx);
+    }
+  } else {
+    localStorage.removeItem("bingo_img_" + currentEditIdx);
+  }
+  closeEdit();
+  renderGrid();
+});
+
+document.getElementById("clearTileBtn").addEventListener("click", () => {
+  pendingPhotoData = null;
+  localStorage.removeItem("bingo_img_" + currentEditIdx);
+  localStorage.removeItem("bingo_a_" + currentEditIdx);
+  closeEdit();
+  renderGrid();
+});
+
+document.getElementById("closeEditModal").addEventListener("click", closeEdit);
+document.getElementById("editModal").addEventListener("click", (e) => {
+  if (e.target.id === "editModal") closeEdit();
+});
+
+document.querySelectorAll(".theme-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const t = btn.dataset.themePick;
+    localStorage.setItem("bingo_theme", t);
+    applyTheme(t);
+  });
+});
+
+const handleInput = document.getElementById("handleInput");
+handleInput.value = localStorage.getItem("bingo_handle") || "@my_living_log";
+handleInput.addEventListener("input", () => {
+  localStorage.setItem("bingo_handle", handleInput.value);
+});
+
+let resetArmed = false;
+document.getElementById("resetBtn").addEventListener("click", (e) => {
+  const btn = e.currentTarget;
+  if (!resetArmed) {
+    resetArmed = true;
+    btn.textContent = "한 번 더 누르면 비워져요";
+    setTimeout(() => { resetArmed = false; btn.textContent = "사진 모두 비우기"; }, 2800);
+    return;
+  }
+  for (let i = 0; i < 9; i++) {
+    localStorage.removeItem("bingo_a_" + i);
+    localStorage.removeItem("bingo_img_" + i);
+  }
+  resetArmed = false;
+  btn.textContent = "사진 모두 비우기";
+  renderGrid();
+});
+
+function wrapText(ctx, text, maxWidth) {
+  const chars = Array.from(text);
+  const lines = [];
+  let line = "";
+  for (const ch of chars) {
+    if (ch === "\n") { lines.push(line); line = ""; continue; }
+    const test = line + ch;
+    if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+      lines.push(line);
+      line = ch;
+    } else line = test;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function loadImage(src) {
+  return new Promise((resolve) => {
+    if (!src) return resolve(null);
+    const im = new Image();
+    im.onload = () => resolve(im);
+    im.onerror = () => resolve(null);
+    im.src = src;
+  });
+}
+
+document.getElementById("exportBtn").addEventListener("click", async () => {
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const theme = THEMES[getTheme()] || THEMES.warm;
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080;
+  canvas.height = 1920;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = theme.bg;
+  ctx.fillRect(0, 0, 1080, 1920);
+
+  ctx.strokeStyle = theme.border;
+  ctx.lineWidth = 3;
+  roundRect(ctx, 40, 40, 1000, 1840, 28);
+  ctx.stroke();
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = theme.accent;
+  ctx.font = "700 24px 'JetBrains Mono', monospace";
+  ctx.fillText("2026 EDITION · HOME BINGO", 540, 165);
+
+  ctx.fillStyle = theme.ink;
+  ctx.font = "700 62px Hahmlet, Pretendard, sans-serif";
+  ctx.fillText("우리 집 연말정산", 540, 255);
+
+  ctx.fillStyle = theme.muted;
+  ctx.font = "500 28px Pretendard, sans-serif";
+  ctx.fillText("2026년, 우리 집에서 가장 좋았던 기억들", 540, 314);
+
+  const startX = 78;
+  const startY = 382;
+  const gap = 26;
+  const tileW = 290;
+  const tileH = 384;
+  const imgPad = 14;
+  const imgSize = tileW - imgPad * 2;
+  const tilts = [-0.012, 0.007, 0.012, -0.008, 0.01, -0.01, 0.008, -0.007, 0.012];
+
+  const loadedImgs = await Promise.all(
+    Array.from({ length: 9 }, (_, i) => loadImage(getImg(i)))
+  );
+
+  for (let i = 0; i < 9; i++) {
+    const col = i % 3;
+    const row = Math.floor(i / 3);
+    const x = startX + col * (tileW + gap);
+    const y = startY + row * (tileH + gap);
+    const cx = x + tileW / 2;
+    const cy = y + tileH / 2;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(tilts[i]);
+    ctx.translate(-cx, -cy);
+
+    // Real Polaroid Paper Shadow & Frame
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.12)";
+    ctx.shadowBlur = 22;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 8;
+    ctx.fillStyle = "#FFFFFF";
+    roundRect(ctx, x, y, tileW, tileH, 5);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.06)";
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, x, y, tileW, tileH, 5);
+    ctx.stroke();
+
+    // Bright 1:1 Photo Area
+    const ix = x + imgPad;
+    const iy = y + imgPad;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(ix, iy, imgSize, imgSize);
+    ctx.clip();
+
+    const im = loadedImgs[i];
+    if (im) {
+      const scale = Math.max(imgSize / im.width, imgSize / im.height);
+      const dw = im.width * scale;
+      const dh = im.height * scale;
+      ctx.drawImage(im, ix + (imgSize - dw) / 2, iy + (imgSize - dh) / 2, dw, dh);
+    } else {
+      ctx.fillStyle = theme.surface;
+      ctx.fillRect(ix, iy, imgSize, imgSize);
+      ctx.fillStyle = theme.accent;
+      ctx.textAlign = "center";
+      ctx.font = "700 44px Pretendard, sans-serif";
+      ctx.fillText("+", ix + imgSize / 2, iy + imgSize / 2 + 16);
+    }
+    ctx.restore();
+
+    // Subtle Matte Frosted Tape on Top
+    ctx.save();
+    ctx.fillStyle = "rgba(175, 168, 158, 0.28)";
+    ctx.fillRect(cx - 36, y - 9, 72, 20);
+    ctx.restore();
+
+    // Polaroid Bottom Margin
+    ctx.textAlign = "left";
+    ctx.fillStyle = theme.accent;
+    ctx.font = "700 18px 'JetBrains Mono', monospace";
+    ctx.fillText("0" + (i + 1), ix + 2, iy + imgSize + 27);
+
+    ctx.fillStyle = theme.ink;
+    ctx.font = "600 20px Pretendard, sans-serif";
+    const qLines = wrapText(ctx, getQ(i), imgSize - 4).slice(0, 2);
+    qLines.forEach((ln, idx) => {
+      ctx.fillText(ln, ix + 2, iy + imgSize + 54 + idx * 26);
+    });
+
+    const cap = getCap(i).trim();
+    if (cap) {
+      ctx.fillStyle = theme.accent;
+      ctx.font = "700 23px Gaegu, Pretendard, sans-serif";
+      ctx.fillText(cap, ix + 2, y + tileH - 12);
+    }
+
+    ctx.restore();
+  }
+
+  const handle = (handleInput.value || "@my_living_log").trim();
+  ctx.textAlign = "center";
+  ctx.fillStyle = theme.accent;
+  ctx.font = "700 30px Pretendard, sans-serif";
+  ctx.fillText(handle, 540, 1690);
+
+  ctx.fillStyle = theme.muted;
+  ctx.font = "500 24px Pretendard, sans-serif";
+  ctx.fillText("2026.12 · 너의 집 이야기도 들려줘!", 540, 1740);
+
+  const dataUrl = canvas.toDataURL("image/png");
+  document.getElementById("previewImg").src = dataUrl;
+  document.getElementById("downloadLink").href = dataUrl;
+  document.getElementById("previewModal").classList.add("open");
+});
+
+document.getElementById("closePreviewModal").addEventListener("click", () => {
+  document.getElementById("previewModal").classList.remove("open");
+});
+document.getElementById("previewModal").addEventListener("click", (e) => {
+  if (e.target.id === "previewModal") document.getElementById("previewModal").classList.remove("open");
+});
+
+applyTheme(getTheme());
+renderGrid();
+</script>
+</body>
+</html>
