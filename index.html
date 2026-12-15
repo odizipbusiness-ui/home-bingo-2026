@@ -335,6 +335,17 @@
     line-height: 1.5;
   }
 
+  .credit {
+    text-align: center;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    opacity: 0.65;
+    margin: 20px 0 0;
+  }
+
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -492,6 +503,8 @@
     </div>
 
     <p class="tip">저장한 이미지는 인스타 스토리에 바로 올리고<br>지인들을 태그해서 바통 터치해 보세요!</p>
+
+    <p class="credit">© 2026 @ordinary_zip</p>
   </div>
 
   <input type="file" id="photoFileInput" accept="image/*" style="display:none;">
@@ -901,6 +914,14 @@ document.getElementById("exportBtn").addEventListener("click", async () => {
   ctx.fillStyle = theme.muted;
   ctx.font = "500 24px Pretendard, sans-serif";
   ctx.fillText("2026.12 · 너의 집 이야기도 들려줘!", 540, 1740);
+
+  // 템플릿 출처 표시 (캔버스 맨 아래 여백에 고정, 워터마크·문구와 겹치지 않게 60px 띄움)
+  ctx.save();
+  ctx.globalAlpha = 0.6;
+  ctx.fillStyle = theme.muted;
+  ctx.font = "700 20px 'JetBrains Mono', monospace";
+  ctx.fillText("templated by @ordinary_zip", 540, 1800);
+  ctx.restore();
 
   const dataUrl = canvas.toDataURL("image/png");
   document.getElementById("previewImg").src = dataUrl;
